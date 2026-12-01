@@ -150,7 +150,7 @@ def main():
     viewer = chrome = None
     if not cli:
         if a.engine == 'cli':
-            sys.exit('draw.io desktop CLI not found (install draw.io desktop: https://github.com/jgraph/drawio-desktop).')
+            sys.exit('draw.io desktop CLI not found (install draw.io desktop, see the README).')
         viewer, chrome = find_viewer(), find_chrome()
         if not (viewer and chrome):
             sys.exit('No export engine found. Install draw.io desktop (recommended), or Chrome/Chromium plus the '

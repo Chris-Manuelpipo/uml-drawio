@@ -39,7 +39,7 @@ import export  # noqa: E402
 cli = export.find_cli()
 viewer, chrome = export.find_viewer(), export.find_chrome()
 report(bool(cli), 'draw.io desktop CLI (export engine, recommended)', {
-    'Linux': 'download the .deb/.rpm/AppImage from https://github.com/jgraph/drawio-desktop/releases '
+    'Linux': 'install draw.io desktop (.deb, .rpm or AppImage, see the README) '
              '(headless servers: also install xvfb)',
     'Darwin': 'brew install --cask drawio',
 }.get(OS, 'winget install JGraph.Draw'), optional=bool(viewer and chrome))
