@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".claude-plugin/icon.png" alt="uml-drawio logo" width="140">
+
 # uml-drawio
 
 **Agent skill that makes coding agents draw clean, standard-compliant UML diagrams in draw.io.**
