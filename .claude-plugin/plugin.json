@@ -1,0 +1,10 @@
+{
+  "name": "uml-drawio",
+  "version": "0.1.0",
+  "description": "Agent skill that makes coding agents draw clean, standard-compliant UML diagrams in draw.io: generate, lint, edit and export (PDF/PNG/SVG) use case, sequence, class, activity, state and deployment diagrams as editable .drawio files.",
+  "author": { "name": "Chris-Manuelpipo", "url": "https://github.com/Chris-Manuelpipo" },
+  "homepage": "https://github.com/Chris-Manuelpipo/uml-drawio",
+  "repository": "https://github.com/Chris-Manuelpipo/uml-drawio",
+  "license": "MIT",
+  "keywords": ["uml", "drawio", "diagrams", "sequence-diagram", "use-case", "class-diagram"]
+}

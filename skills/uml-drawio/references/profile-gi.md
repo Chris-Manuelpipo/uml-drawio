@@ -1,0 +1,64 @@
+# Profile GI (default)
+
+Strict UML, plus the conventions taught in French computer engineering courses ("génie
+informatique"). Where GI departs from OMG UML 2.5, it is marked **(GI)**. Apply every rule; check
+them all before delivering.
+
+## Everywhere
+
+- Black on white, native draw.io UML shapes, fully editable. No colour, no shadow, no legend.
+- **(GI)** No diagram frame (no `uc`, `sd`, `class`… pentagon around the diagram). Combined
+  fragments (`alt`, `opt`, `loop`, `ref`…) inside sequence diagrams are of course kept.
+- Human actor: stick figure.
+- **(GI)** System actor (another system, a device, an external service): either
+  - a stick figure whose **head is crossed by a horizontal bar** (default) — `d.actor(..., system=True)`,
+    sequence lifeline type `'sys_actor'`;
+  - or a stick figure with the keyword **«system»** written under it — `d.actor(..., system='keyword')`,
+    lifeline type `'sys_actor_kw'`.
+  Use one style only within a diagram. Never an «actor» rectangle.
+- No invented stereotype or keyword. Only standard ones (`«include»`, `«extend»`, `«interface»`,
+  `«import»`, `«create»`…) plus **(GI)** `«system»` for system actors. To point to an element
+  shown elsewhere, use a qualified name `Package::Class`, never something like `«see 1/3»`.
+- Short notes only when they carry information the notation cannot express.
+
+## Context diagram
+
+- **(GI)** Only the system (one box) and its actors, each linked to it by a plain line.
+  **No multiplicities**, no messages.
+
+## Use case diagram
+
+- Primary actors (humans, including the administrator) on the **left**; secondary actors
+  (systems) on the **right**, never at the bottom.
+- Keep the system boundary compact: not too tall, not too long; spread use cases in columns.
+- **(GI)** Every use case triggered by a human actor `«include»`s the authentication use case
+  ("S'authentifier" / "Log in"), unless the user decides otherwise.
+- A use case is a goal of the actor, not a step of an internal process. No "Time" actor:
+  something triggered by time belongs to the system.
+- Generalisation between actors (e.g. Administrator → Reader) with a hollow triangle.
+
+## Sequence diagrams (system and technical)
+
+- **(GI)** Every lifeline, actors included, is named `:Name` and **underlined**
+  (`:Reader`, `:System`). The sequence DSL does it automatically.
+- **(GI)** System sequence diagram: the system is one black box named `:System` (`:Système`).
+- Replies dashed with an open arrow; synchronous calls with a filled arrow; asynchronous calls
+  with an open arrow. Activation bars on the receiver.
+
+## Technical sequence diagrams (GI)
+
+- Never a database lifeline (PostgreSQL…), nor technical objects such as a browser or a
+  monitoring tool.
+- Order, left to right: the actor, **immediately** the interface (`:LoginInterface`), then the
+  controller, then the business objects.
+- Business objects are named after the database tables (`:Node`, `:Measure`…). They are reached
+  only through the controller (or a data-access API), which bridges interface and objects.
+- Keep design class diagrams consistent with these objects (same interface, controller and
+  entity classes, same operations).
+
+## Class diagrams
+
+- Multiplicities at both ends of every association; association name with its reading
+  direction (`makes ▸`).
+- Attributes `name : Type`, operations `name(params) : Type`; abstract names in italics.
+- Each relationship drawn once, orthogonal or straight, no crossing.

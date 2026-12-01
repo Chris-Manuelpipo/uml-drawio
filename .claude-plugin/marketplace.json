@@ -1,0 +1,15 @@
+{
+  "name": "uml-drawio",
+  "description": "UML diagrams in draw.io for coding agents.",
+  "owner": {
+    "name": "Chris-Manuelpipo",
+    "url": "https://github.com/Chris-Manuelpipo"
+  },
+  "plugins": [
+    {
+      "name": "uml-drawio",
+      "source": "./",
+      "description": "Agent skill that makes coding agents draw clean, standard-compliant UML diagrams in draw.io: generate, lint, edit and export (PDF/PNG/SVG) use case, sequence, class, activity, state and deployment diagrams as editable .drawio files."
+    }
+  ]
+}

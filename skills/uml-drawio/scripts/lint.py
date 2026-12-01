@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Check any .drawio file (generated or edited by hand) against the house style and a profile.
+
+    python3 lint.py diagrams/                 every .drawio in the folder, profile gi
+    python3 lint.py a.drawio --profile standard
+
+Checks: overlapping shapes, dangling edges, shapes off the 10 px grid (--grid), colours other than
+black on white, fonts other than Helvetica, keywords «...» that are not standard UML, and
+per profile: frames (gi: none allowed), sequence lifeline names (gi: ':Name' underlined).
+Exit code 1 if any problem is found. Warnings (W) are worth a look; errors (E) must be fixed.
+"""
+import argparse
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from drawio_io import cells, kind, load, plain, style_dict  # noqa: E402
+
+STANDARD_KEYWORDS = {
+    # UML 2.5 keywords and standard profile
+    'actor', 'include', 'extend', 'interface', 'enumeration', 'datatype', 'dataType', 'primitive',
+    'component', 'artifact', 'device', 'executionEnvironment', 'manifest', 'deploy', 'deployment spec',
+    'deploymentSpec', 'use', 'import', 'access', 'merge', 'create', 'destroy', 'instantiate', 'call', 'send',
+    'trace', 'refine', 'derive', 'realize', 'abstraction', 'substitute', 'subsystem', 'signal', 'exception',
+    'auxiliary', 'focus', 'type', 'utility', 'metaclass', 'specification', 'implementationClass', 'file',
+    'document', 'library', 'script', 'executable', 'source', 'process', 'service', 'framework', 'modelLibrary',
+    'systemModel', 'buildComponent', 'entity', 'implement', 'precondition', 'postcondition',
+    'localPrecondition', 'localPostcondition', 'selection', 'transformation', 'datastore', 'centralBuffer',
+    'iterative', 'parallel', 'stream', 'structured', 'singleExecution', 'decisionInput', 'external',
+    'multicast', 'multireceive', 'occurrence', 'apply', 'profile', 'stereotype', 'model', 'boundary',
+    'control', 'enum', 'abstract', 'protocol',
+}
+PROFILE_KEYWORDS = {'gi': {'system'}, 'standard': set()}
+NEUTRAL = {'#000000', '#000', '#ffffff', '#fff', 'none', 'default', 'inherit', ''}
+COLOR_KEYS = ('strokeColor', 'fillColor', 'fontColor', 'labelBackgroundColor', 'swimlaneFillColor')
+CONTAINERS = ('umlFrame', 'container', 'group', 'table', 'umlLifeline', 'shape=module')
+
+
+def lint_file(path, profile, grid=False):
+    out = []
+    tree, pages = load(path)
+    for pno, root in enumerate(pages):
+        pre = f'p{pno} ' if len(pages) > 1 else ''
+        allc = list(cells(root))
+        ids = {cid for cid, _, _ in allc}
+        boxes = {}
+        for cid, c, value in allc:
+            k = kind(c)
+            st = style_dict(c.get('style'))
+            text = plain(value)
+            if k == 'layer':
+                continue
+            # colours and fonts
+            for key in COLOR_KEYS:
+                v = (st.get(key) or '').lower()
+                if v not in NEUTRAL:
+                    out.append(f'W {pre}{cid}: {key}={v} (house style is black on white)')
+            ff = st.get('fontFamily')
+            if ff and ff.lower() not in ('helvetica', 'arial'):
+                out.append(f'W {pre}{cid}: fontFamily={ff} (house style is Helvetica)')
+            # keywords
+            for kw in re.findall(r'«(\S[^»]*?\S|\S)»|&lt;&lt;(.+?)&gt;&gt;|<<(.+?)>>', value or ''):
+                kw = next(x for x in kw if x).strip()
+                if kw not in STANDARD_KEYWORDS | PROFILE_KEYWORDS[profile]:
+                    out.append(f'E {pre}{cid}: keyword «{kw}» is not standard UML (use a qualified name, a note, or nothing)')
+            if re.search(r'<<|&lt;&lt;', value or ''):
+                out.append(f'W {pre}{cid}: write keywords with guillemets « » rather than << >>')
+            # edges
+            if k == 'edge':
+                if st.get('endArrow') == 'none' and st.get('startArrow', 'none') == 'none' and not text:
+                    continue  # plain line (operand separator, decoration): may float
+                for end in ('source', 'target'):
+                    ref = c.get(end)
+                    if ref is None:
+                        out.append(f'E {pre}{cid}: edge has no {end} (dangling, will not follow the shape)')
+                    elif ref not in ids:
+                        out.append(f'E {pre}{cid}: edge {end} {ref} does not exist')
+                continue
+            # frames
+            if st.get('shape') == 'umlFrame' and profile == 'gi' and \
+                    re.match(r'(uc|sd|class|cd|stm|sm|act|ad|pkg|cmp|dep|obj|ibd|bdd|interaction)\b', text):
+                out.append(f'E {pre}{cid}: UML frame ("{text[:20]}") - profile gi uses no frame around diagrams')
+            # lifelines
+            if st.get('shape') == 'umlLifeline':
+                raw = value or ''
+                underlined = '<u>' in raw or (int(st.get('fontStyle', '0') or 0) & 4)
+                name = re.sub(r'^«[^»]*»\s*\|?\s*', '', text)
+                if profile == 'gi' and not (name.startswith(':') and underlined):
+                    out.append(f'E {pre}{cid}: lifeline "{text}" must be written ":Name" and underlined (profile gi)')
+            g = c.find('mxGeometry')
+            if g is None or g.get('relative') == '1':
+                continue
+            x, y = float(g.get('x', 0)), float(g.get('y', 0))
+            w, h = float(g.get('width', 0)), float(g.get('height', 0))
+            off = lambda v, s: v % 10 and (v + s / 2) % 10  # noqa: E731  corner or centre on the grid
+            if grid and c.get('parent') in ('1', None) and (off(x, w) or off(y, h)):
+                out.append(f'W {pre}{cid}: position {x:g},{y:g} is off the 10 px grid')
+            if c.get('parent') in ('1', None) and not any(t in (c.get('style') or '') for t in CONTAINERS) \
+                    and w and h and st.get('shape') != 'umlFrame' and 'text' not in st and 'line' not in st:
+                boxes[cid] = (x, y, x + w, y + h, text)
+        b = list(boxes.items())
+        for i in range(len(b)):
+            for j in range(i + 1, len(b)):
+                (a, (ax0, ay0, ax1, ay1, at)), (c2, (bx0, by0, bx1, by1, bt)) = b[i], b[j]
+                inside = (ax0 <= bx0 and ay0 <= by0 and ax1 >= bx1 and ay1 >= by1) or \
+                         (bx0 <= ax0 and by0 <= ay0 and bx1 >= ax1 and by1 >= ay1)
+                if ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1 and not inside:
+                    out.append(f'E {pre}overlap {a} "{at[:20]}" / {c2} "{bt[:20]}"')
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('inputs', nargs='+')
+    ap.add_argument('--profile', choices=['gi', 'standard'], default='gi')
+    ap.add_argument('--grid', action='store_true', help='also flag top-level shapes off the 10 px grid')
+    a = ap.parse_args()
+    files = []
+    for i in a.inputs:
+        p = pathlib.Path(i)
+        files += sorted(p.glob('*.drawio')) if p.is_dir() else [p]
+    bad = 0
+    for f in files:
+        probs = lint_file(f, a.profile, a.grid)
+        print(f'{f.name:40s}', 'OK' if not probs else f'{len(probs)} problem(s)')
+        for p in probs:
+            print('    ', p)
+        bad += bool(probs)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == '__main__':
+    main()

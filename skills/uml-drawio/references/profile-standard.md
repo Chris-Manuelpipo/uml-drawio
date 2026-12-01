@@ -1,0 +1,15 @@
+# Profile standard (OMG UML 2.5)
+
+Plain UML 2.5, for users outside the GI conventions. Everything in `style.md` still applies.
+
+- Diagram frame allowed and recommended: pentagon with the kind and name (`uc Library`,
+  `sd Borrow a book`, `class Domain`). Use `Diagram(name, heading='sd Borrow a book', frame=True)`.
+- Actors: stick figure for every actor, human or not; `«actor»` rectangle accepted for systems
+  (`d.sys_actor(...)`). No barred head, no `«system»` keyword (not part of UML).
+- Lifelines: `name:Type` or `:Type`; underlining is optional (it marks instances, as in UML 1.x).
+- Context diagrams are not a UML diagram kind: draw them as a use case diagram with the system
+  as one boundary, or ask the user.
+- Use cases: `«include»` / `«extend»` only where the model needs them; authentication is often
+  a precondition rather than an included use case.
+- Keywords: only those defined by UML 2.5 and its standard profile (`lint.py --profile standard`
+  checks this).
