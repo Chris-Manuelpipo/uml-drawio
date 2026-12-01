@@ -3,6 +3,7 @@
 """
 from dio import ASSOC, DEP, GEN, Diagram, diagram
 from seqdsl import sequence
+from actdsl import Act
 
 
 @diagram
@@ -59,3 +60,31 @@ def d_03_classes():
     e = d.edge(loan, book, ASSOC, exit=d.side(loan, 'R', y), entry=d.side(book, 'L', y))
     d.end_label(e, 's', '0..*'); d.end_label(e, 't', '1'); d.aname(e, 'concerns ▸', side='a')
     return d
+
+
+@diagram
+def d_04_seq_login():
+    return sequence('04_seq_login', [('R', ':Member', 'actor'), ('I', ':LoginInterface', 'obj'),
+                                     ('C', ':AccountController', 'obj'), ('A', ':Account', 'obj')], [
+        ('m', 'R', 'I', 'Submit credentials'), ('act', 'I'),
+        ('m', 'I', 'C', 'login(id, pwd)'), ('act', 'C'),
+        ('m', 'C', 'A', 'find(id)'), ('r', 'A', 'C', 'account'),
+        ('alt', '[valid]'), ('r', 'C', 'I', 'session'),
+        ('else', '[invalid]'), ('r', 'C', 'I', 'error'), ('end',),
+        ('deact', 'C'), ('r', 'I', 'R', 'Home page'), ('deact', 'I'),
+    ])
+
+
+@diagram
+def d_05_activity_borrow():
+    a = Act('05_activity_borrow', lanes=[('Member', 240), ('System', 300)], cols={'M': 160, 'S': 430})
+    a.start('i', 'M', 0)
+    a.act('ask', 'Ask for a book', 'M', 1)
+    a.act('check', 'Check availability', 'S', 2)
+    a.dec('d', 'S', 3)
+    a.act('lend', 'Record the loan', 'S', 4)
+    a.end('f', 'S', 5)
+    a.flow('i', 'ask'); a.flow('ask', 'check', ex='R', en='T'); a.flow('check', 'd')
+    a.flow('d', 'lend', g='[available]'); a.flow('lend', 'f')
+    a.back('d', 'ask', x=60, g='[else]', ex='L', en='L')
+    return a.finish()
