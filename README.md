@@ -187,6 +187,9 @@ You do not write the Python yourself: describe what you want, the agent does the
 
 > Check all the diagrams in `docs/` against the standard profile and fix what is wrong.
 
+> Write the textual description of every use case, then the matching system sequence and
+> activity diagrams.
+
 ## Notation profiles
 
 The skill speaks two dialects of UML. The agent asks which one once per project and writes the

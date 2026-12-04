@@ -37,6 +37,10 @@ them all before delivering.
   something triggered by time belongs to the system.
 - Generalisation between actors (e.g. Administrator → Reader) with a hollow triangle.
 
+- Each use case has a textual description in the course format (Objectif, Acteurs concernés,
+  Pré-conditions, Scénario nominal, Scénario(s) alternatif(s), Post-conditions): see
+  [use-case-descriptions.md](use-case-descriptions.md).
+
 ## Sequence diagrams (system and technical)
 
 - **(GI)** Every lifeline, actors included, is named `:Name` and **underlined**

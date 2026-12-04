@@ -1,6 +1,6 @@
 ---
 name: uml-drawio
-description: Generate, edit and export clean, strictly UML-compliant diagrams as editable draw.io files (use case, context, sequence, class, state, activity, package, component, deployment), with PDF/PNG/SVG export through the real draw.io renderer. Use whenever the user asks for a UML diagram, a .drawio file, or to fix, restyle or export one. Also known as diagramme UML, cas d'utilisation, diagramme de séquence, diagramme de classes.
+description: Generate, edit and export clean, strictly UML-compliant diagrams as editable draw.io files (use case, context, sequence, class, state, activity, package, component, deployment), with PDF/PNG/SVG export through the real draw.io renderer. Also writes the textual descriptions of use cases. Use whenever the user asks for a UML diagram, a use case description, a .drawio file, or to fix, restyle or export one. Also known as diagramme UML, cas d'utilisation, description textuelle, diagramme de séquence, diagramme de classes.
 ---
 
 # UML diagrams in draw.io
@@ -28,6 +28,12 @@ Always read [references/style.md](references/style.md) too: layout rules shared 
 
 **Language:** the diagram text follows the project's language (French project → French labels).
 Never translate the user's names of actors, use cases or classes.
+
+## 1b. Use case descriptions come first
+
+When the work includes use cases, write (or check) the textual description of each one before
+drawing its system sequence and activity diagrams, which are derived from it. Template, rules
+and checklist: [references/use-case-descriptions.md](references/use-case-descriptions.md).
 
 ## 2. New diagram → generate it from Python
 
