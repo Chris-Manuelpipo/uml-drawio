@@ -38,13 +38,14 @@ def d_01_use_cases():
 def d_02_ssd_borrow():
     return sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj'), ('B', ':Mail service', 'sys_actor')], [
         ('m', 'M', 'S', 'Ask to borrow a book (ISBN)'), ('act', 'S'),
+        ('self', 'S', 'checkAvailability(isbn)'), ('deact', 'S'),
         ('alt', '[a copy is available]'),
+        ('self', 'S', 'recordLoan()'),
         ('r', 'S', 'M', 'Loan confirmed, due date'),
         ('as', 'S', 'B', 'Send the loan receipt'),
         ('else', '[no copy available]'),
         ('r', 'S', 'M', 'Book unavailable'),
         ('end',),
-        ('deact', 'S'),
     ])
 
 
@@ -68,7 +69,7 @@ def d_04_seq_login():
                                      ('C', ':AccountController', 'obj'), ('A', ':Account', 'obj')], [
         ('m', 'R', 'I', 'submitCredentials()'), ('act', 'I'),
         ('m', 'I', 'C', 'login(id, pwd)'), ('act', 'C'),
-        ('m', 'C', 'A', 'find(id)'), ('r', 'A', 'C', 'account'),
+        ('m', 'C', 'A', 'find(id)'), ('r', 'A', 'C', 'account'), ('self', 'C', 'checkPassword(pwd)'),
         ('alt', '[valid]'), ('r', 'C', 'I', 'session'),
         ('else', '[invalid]'), ('r', 'C', 'I', 'error'), ('end',),
         ('deact', 'C'), ('r', 'I', 'R', 'Home page'), ('deact', 'I'),

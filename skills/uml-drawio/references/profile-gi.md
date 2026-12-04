@@ -60,6 +60,16 @@ them all before delivering.
 - **(GI)** System sequence diagram: the system is one black box named `:System` (`:Système`).
 - Replies dashed with an open arrow; synchronous calls with a filled arrow; asynchronous calls
   with an open arrow. Activation bars on the receiver.
+- **(GI)** Activation bars are **short**: a bar covers one processing. It opens with the call that
+  starts it and closes as soon as the reply is sent or the last action is done; between two
+  processings, messages leave the plain lifeline. A bar runs from the first message to the end only
+  if the object really is busy all along (it waits for the reply of a synchronous call it made).
+- **(GI)** An action of the system on itself (self message: `rechercher()`, `calculerMontant()`)
+  is a loop that leaves at the **top** of its activation bar and comes back at the **bottom**.
+  Right after the call that triggers it, the loop starts at the level of that call; the reply then
+  leaves from the bottom of the bar. In the middle of a bar busy with other calls, the action gets
+  its own nested bar, which the loop spans from top to bottom. `('self', …)` does all of this:
+  never wrap it in extra `act` / `deact`.
 
 ## Technical sequence diagrams (GI)
 

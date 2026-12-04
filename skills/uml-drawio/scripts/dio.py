@@ -801,6 +801,9 @@ class Seq:
         self.stack = []
         self.last = first
         self.minx = 1e9
+        self.floor = 0           # lowest bar or loop drawn so far: fragments never cut through it
+        self.tight = None        # (lifeline, y, n items): where a message sent back after an action goes
+        self.opened_at = {}      # lifeline -> number of items when its last bar was opened
 
     def lifeline(self, key, name, cx, actor=False, w=None, system=False, underline=False, box=False):
         """box=True (actors only): name framed by a rectangle under the stick figure (profile gi)."""
@@ -814,12 +817,21 @@ class Seq:
 
     def activate(self, k):
         self.open[k].append(self.last - 6)
+        self.opened_at[k] = len(self.items)
 
     def deactivate(self, k):
         y0 = self.open[k].pop()
-        self.acts[k].append([y0, self.last + 8])
+        y1 = max(self.last + 8, y0 + 26)      # a bar is never a mere stub
+        self.acts[k].append([y0, y1])
+        self.floor = max(self.floor, y1)
+
+    def _clear(self, off=16, margin=6):
+        """Next level low enough for a fragment edge (at self.y - off) to pass under the floor."""
+        self.tight = None
+        self.y = max(self.y, self.floor + margin + off)
 
     def _adv(self, label):
+        self.tight = None
         self.y += (nl(label) - 1) * LH11
         y = self.y
         self.last = y
@@ -827,7 +839,15 @@ class Seq:
         return y
 
     def msg(self, a, b, label, kind=SYNC):
-        y = self._adv(label)
+        t = self.tight
+        if t and t[0] == a and t[2] == len(self.items) and self.lls[b]['cx'] < self.lls[a]['cx']:
+            # first message sent back to the left right after an action: from the bottom of its bar
+            y = t[1] + (nl(label) - 1) * LH11
+            self.tight = None
+            self.last = y
+            self.y = y + self.step
+        else:
+            y = self._adv(label)
         self.items.append(('msg', a, b, label, kind, y))
         return y
 
@@ -842,12 +862,39 @@ class Seq:
         self.y += 18
         return y
 
-    def selfmsg(self, a, label, h=18):
-        y = self._adv(label)
-        self.items.append(('self', a, label, y, y + h))
-        self.y += h
-        self.last = y + h
-        return y
+    def selfmsg(self, a, label, h=None):
+        """Action of an object on itself: the loop leaves at the top of an activation bar and comes
+        back at its bottom.
+        - right after the call that starts the processing: same level as that call, on the bar the
+          call opened (or on a bar of its own if none was opened);
+        - else on a bar of its own; nested (shifted right) if the lifeline is busy with other calls."""
+        h = h or max(30, nl(label) * LH11 + 10)
+        L = self.lls[a]
+        prev = self.items[-1] if self.items else None
+        incoming = prev is not None and (
+            (prev[0] == 'msg' and prev[2] == a and 'dashed=1' not in prev[4] and prev[5] == self.last
+             and self.lls[prev[1]]['cx'] < L['cx'])
+            or (prev[0] == 'found' and prev[1] == a and prev[3] == self.last))
+        fresh = bool(self.open[a]) and self.opened_at.get(a) == len(self.items)
+        if incoming and (fresh or not self.open[a]):
+            y1 = self.last
+            mode = 'main' if fresh else 'own'
+        else:
+            y1 = self._adv(label)
+            if fresh:                       # bar opened for this action: it starts with the loop
+                self.open[a][-1] = y1 - 6
+                mode = 'main'
+            else:
+                mode = 'nested' if self.open[a] else 'own'
+        y2 = y1 + h
+        if mode == 'own':
+            self.acts[a].append([y1 - 6, y2 + 12])
+        self.items.append(('self', a, label, y1, y2, mode))
+        self.floor = max(self.floor, y2 + 12)
+        self.last = y2 + 4
+        self.y = max(self.y, y2 + self.step - 8)
+        self.tight = (a, y2 + 6, len(self.items))
+        return y1
 
     def found(self, b, label):
         y = self._adv(label)
@@ -855,12 +902,14 @@ class Seq:
         return y
 
     def begin(self, op, guard, x0, x1, gx=None):
+        self._clear()
         top = self.y - 16
         self.stack.append(dict(op=op, x0=x0, x1=x1, top=top, guards=[(top, guard, gx)], seps=[]))
         self.y += 32 + (nl(guard) - 1) * (LH11 + 4)
 
     def other(self, guard, gx=None):
         f = self.stack[-1]
+        self._clear()
         sep = self.y - 16
         f['seps'].append(sep)
         f['guards'].append((sep, guard, gx))
@@ -868,18 +917,21 @@ class Seq:
 
     def end(self):
         f = self.stack.pop()
+        self._clear(off=14)
         f['bottom'] = self.y - 14
         self.items.append(('frag', f))
         self.last = f['bottom']
         self.y += 14
 
     def ref(self, text, x0, x1, h=40):
+        self._clear()
         top = self.y - 16
         self.items.append(('ref', text, x0, x1, top, h))
         self.y = top + h + 16 + self.step - 10
         self.last = top + h
 
     def note(self, text, x, w=None):
+        self._clear()
         top = self.y - 16
         h = up(nl(text) * LH + 14)
         self.items.append(('note', text, x, top, w, h))
@@ -985,11 +1037,21 @@ class Seq:
                 d.edge(sa, sb, st, value=esc(label), exit=fa, entry=fb, sp_override=(xa, y), tp_override=(xb, y),
                        lpos=lp)
             elif it[0] == 'self':
-                _, a, label, y1, y2 = it
-                x = xat(a, y1, 1)
-                s1, f1 = anchor(a, x, y1, 'R')
-                s2, f2 = anchor(a, x, y2, 'R')
+                _, a, label, y1, y2, mode = it
+                L = self.lls[a]
                 st = SYNC + 'align=left;verticalAlign=middle;labelBackgroundColor=none;exitPerimeter=0;entryPerimeter=0;'
+                if mode == 'nested':        # bar of the action over the busy bar, shifted right
+                    ny0, ny1 = y1 - 6, y2 + 12
+                    bid = d.vertex('', 'points=[];perimeter=orthogonalPerimeter;outlineConnect=0;'
+                                   'targetShapes=umlLifeline;portConstraint=eastwest;' + V,
+                                   L['cx'], ny0, 10, ny1 - ny0, parent=ids[a], kind='child')
+                    x = L['cx'] + 10
+                    s1 = s2 = bid
+                    f1, f2 = [(1, round((v - ny0) / (ny1 - ny0), 4)) for v in (y1, y2)]
+                else:                       # loop from the top to the bottom of the bar
+                    x = xat(a, y1, 1)
+                    s1, f1 = anchor(a, x, y1, 'R')
+                    s2, f2 = anchor(a, x, y2, 'R')
                 d.edge(s1, s2, st, value=esc(label), exit=f1, entry=f2, route='poly',
                        pts=[(x + 30, y1), (x + 30, y2)], loff=(6, 0), sp_override=(x, y1), tp_override=(x, y2))
             elif it[0] == 'found':

@@ -82,9 +82,24 @@ sequence('05_login', [('R', ':Reader', 'actor'), ('I', ':LoginInterface', 'obj')
 Lifeline types: `'actor'`, `'sys_actor'` (system actor, barred head), `'obj'`. No «system»
 keyword in sequence diagrams.
 Names are underlined automatically. `actor_box=True` (default, profile gi) frames actor names
-with a rectangle under the stick figure; pass `False` for profile standard. Instructions: `m` sync, `as` async, `r` reply, `self`,
-`new` (creation), `found`, `act` / `deact`, `alt` / `opt` / `loop` + `else` + `end`,
-`ref` (text, from, to). Gaps between lifelines adapt to the labels.
+with a rectangle under the stick figure; pass `False` for profile standard. Instructions: `m` sync, `as` async, `r` reply, `self`, `new` (creation), `found`,
+`act` / `deact`, `alt` / `opt` / `loop` + `else` + `end`, `ref` (text, from, to). Gaps between
+lifelines adapt to the labels.
+
+Activation bars: `act` right after the call that starts a processing, `deact` as soon as it is
+over (short bars). `('self', a, label)` is an action of `a` on itself and manages its own bar:
+the loop leaves at the top of the bar and comes back at the bottom. Placed right after the call
+that triggers it, it starts at the level of that call; a message sent back to the left right after
+it leaves from the bottom of the bar; in the middle of a busy bar it gets a nested bar.
+
+```python
+('m', 'A', 'S', 'envoyerInformations()'), ('act', 'S'),
+('self', 'S', 'rechercher()'), ('deact', 'S'),          # loop from the top to the bottom of the bar
+('alt', '[champs corrects]'),
+('self', 'S', 'enregistrerMedecin()'),                  # bar of its own
+('r', 'S', 'A', 'Enregistrement OK'),                   # leaves from the bottom of that bar
+('else', '[champs incorrects]'), ('r', 'S', 'A', 'Erreur'), ('end',),
+```
 
 ## Activity diagrams — `Act(name, lanes, cols)`
 

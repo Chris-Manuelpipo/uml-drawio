@@ -4,7 +4,8 @@ A script is a list of instructions:
     ('m', a, b, label)          synchronous message (filled arrow)
     ('as', a, b, label)         asynchronous message (open arrow)
     ('r', a, b, label)          reply (dashed)
-    ('self', a, label)          self message
+    ('self', a, label[, h])     action of a on itself: the loop leaves at the top of an activation
+                                bar and comes back at its bottom (bar managed automatically)
     ('act', a) / ('deact', a)   start / end of activation
     ('alt', guard) ('else', guard) ('opt', guard) ('loop', guard) ('end',)
     ('ref', text, a, b)         "ref" fragment covering lifelines a to b
@@ -56,7 +57,7 @@ def sequence(name, lifelines, script, min_gap=170, x0=70, first=None, actor_box=
                 gaps[g] = max(gaps[g], need)
         elif ins[0] == 'self':
             i = idx[ins[1]]
-            need = max(tw(l, 11) for l in ins[2].split('\n')) + 50 + widths[keys[i + 1]] / 2 \
+            need = max(tw(l, 11) for l in ins[2].split('\n')) + 55 + widths[keys[i + 1]] / 2 \
                 if i + 1 < len(keys) else 0
             if i + 1 < len(keys):
                 gaps[i] = max(gaps[i], need)
@@ -82,7 +83,7 @@ def sequence(name, lifelines, script, min_gap=170, x0=70, first=None, actor_box=
     right = max(cxs[k] + widths[k] / 2 for k in keys)
     for ins in script:
         if ins[0] == 'self':
-            right = max(right, cxs[ins[1]] + 5 + 30 + 8 + max(tw(l, 11) for l in ins[2].split('\n')) - 20)
+            right = max(right, cxs[ins[1]] + 10 + 30 + 8 + max(tw(l, 11) for l in ins[2].split('\n')) - 20)
     lmargin = max(55, max(widths[keys[0]], nw(lifelines[0][1])) / 2 + 8)
     depth = 0
     for ins in script:
@@ -94,7 +95,7 @@ def sequence(name, lifelines, script, min_gap=170, x0=70, first=None, actor_box=
         elif op == 'r':
             s.reply(ins[1], ins[2], ins[3])
         elif op == 'self':
-            s.selfmsg(ins[1], ins[2])
+            s.selfmsg(ins[1], ins[2], *ins[3:4])
         elif op == 'found':
             s.found(ins[1], ins[2])
         elif op == 'new':

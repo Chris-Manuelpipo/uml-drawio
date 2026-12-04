@@ -97,7 +97,7 @@ Every image below was generated, linted and exported by the skill from
 Click a diagram title to see the code that produced it.
 
 <details open>
-<summary><b>System sequence diagram</b> — actor, black-box system, system actor, <code>alt</code> fragment</summary>
+<summary><b>System sequence diagram</b> — actor, black-box system, system actor, actions of the system, <code>alt</code> fragment</summary>
 
 <img src="examples/out/02_ssd_borrow.png" alt="System sequence diagram" width="560">
 
@@ -105,12 +105,14 @@ Click a diagram title to see the code that produced it.
 sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj'),
                            ('B', ':Mail service', 'sys_actor')], [
     ('m', 'M', 'S', 'Ask to borrow a book (ISBN)'), ('act', 'S'),
+    ('self', 'S', 'checkAvailability(isbn)'), ('deact', 'S'),
     ('alt', '[a copy is available]'),
+    ('self', 'S', 'recordLoan()'),
     ('r', 'S', 'M', 'Loan confirmed, due date'),
     ('as', 'S', 'B', 'Send the loan receipt'),
     ('else', '[no copy available]'),
     ('r', 'S', 'M', 'Book unavailable'),
-    ('end',), ('deact', 'S'),
+    ('end',),
 ])
 ```
 **[Open in draw.io ↗](https://app.diagrams.net/#Uhttps://raw.githubusercontent.com/Chris-Manuelpipo/uml-drawio/main/examples/out/02_ssd_borrow.drawio)** · [download the `.drawio`](examples/out/02_ssd_borrow.drawio?raw=1)
@@ -126,7 +128,7 @@ sequence('04_seq_login', [('R', ':Member', 'actor'), ('I', ':LoginInterface', 'o
                           ('C', ':AccountController', 'obj'), ('A', ':Account', 'obj')], [
     ('m', 'R', 'I', 'submitCredentials()'), ('act', 'I'),
     ('m', 'I', 'C', 'login(id, pwd)'), ('act', 'C'),
-    ('m', 'C', 'A', 'find(id)'), ('r', 'A', 'C', 'account'),
+    ('m', 'C', 'A', 'find(id)'), ('r', 'A', 'C', 'account'), ('self', 'C', 'checkPassword(pwd)'),
     ('alt', '[valid]'), ('r', 'C', 'I', 'session'),
     ('else', '[invalid]'), ('r', 'C', 'I', 'error'), ('end',),
     ('deact', 'C'), ('r', 'I', 'R', 'Home page'), ('deact', 'I'),
