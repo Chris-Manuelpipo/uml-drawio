@@ -92,8 +92,8 @@ python3 skills/uml-drawio/scripts/check.py
 ## Gallery
 
 Every image below was generated, linted and exported by the skill from
-[`examples/library.py`](examples/library.py). Open any `.drawio` file in
-[draw.io](https://app.diagrams.net) and move things with the mouse.
+[`examples/library.py`](examples/library.py). Each one opens in
+[draw.io](https://app.diagrams.net) with a click: move things with the mouse.
 Click a diagram title to see the code that produced it.
 
 <details open>
@@ -113,7 +113,7 @@ sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj'),
     ('end',), ('deact', 'S'),
 ])
 ```
-[`02_ssd_borrow.drawio`](examples/out/02_ssd_borrow.drawio)
+**[Open in draw.io ↗](https://app.diagrams.net/#Uhttps://raw.githubusercontent.com/Chris-Manuelpipo/uml-drawio/main/examples/out/02_ssd_borrow.drawio)** · [download the `.drawio`](examples/out/02_ssd_borrow.drawio?raw=1)
 </details>
 
 <details>
@@ -124,7 +124,7 @@ sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj'),
 ```python
 sequence('04_seq_login', [('R', ':Member', 'actor'), ('I', ':LoginInterface', 'obj'),
                           ('C', ':AccountController', 'obj'), ('A', ':Account', 'obj')], [
-    ('m', 'R', 'I', 'Submit credentials'), ('act', 'I'),
+    ('m', 'R', 'I', 'submitCredentials()'), ('act', 'I'),
     ('m', 'I', 'C', 'login(id, pwd)'), ('act', 'C'),
     ('m', 'C', 'A', 'find(id)'), ('r', 'A', 'C', 'account'),
     ('alt', '[valid]'), ('r', 'C', 'I', 'session'),
@@ -132,7 +132,7 @@ sequence('04_seq_login', [('R', ':Member', 'actor'), ('I', ':LoginInterface', 'o
     ('deact', 'C'), ('r', 'I', 'R', 'Home page'), ('deact', 'I'),
 ])
 ```
-[`04_seq_login.drawio`](examples/out/04_seq_login.drawio)
+**[Open in draw.io ↗](https://app.diagrams.net/#Uhttps://raw.githubusercontent.com/Chris-Manuelpipo/uml-drawio/main/examples/out/04_seq_login.drawio)** · [download the `.drawio`](examples/out/04_seq_login.drawio?raw=1)
 </details>
 
 <details>
@@ -148,7 +148,7 @@ y = d.abs[book][1] + 40
 e = d.edge(m, loan, ASSOC, exit=d.side(m, 'R', y), entry=d.side(loan, 'L', y))
 d.end_label(e, 's', '1'); d.end_label(e, 't', '0..*'); d.aname(e, 'makes ▸', side='a')
 ```
-[`03_classes.drawio`](examples/out/03_classes.drawio)
+**[Open in draw.io ↗](https://app.diagrams.net/#Uhttps://raw.githubusercontent.com/Chris-Manuelpipo/uml-drawio/main/examples/out/03_classes.drawio)** · [download the `.drawio`](examples/out/03_classes.drawio?raw=1)
 </details>
 
 <details>
@@ -168,7 +168,7 @@ a.flow('i', 'ask'); a.flow('ask', 'check', ex='R', en='T'); a.flow('check', 'd')
 a.flow('d', 'lend', g='[available]'); a.flow('lend', 'f')
 a.back('d', 'ask', x=60, g='[else]', ex='L', en='L')
 ```
-[`05_activity_borrow.drawio`](examples/out/05_activity_borrow.drawio)
+**[Open in draw.io ↗](https://app.diagrams.net/#Uhttps://raw.githubusercontent.com/Chris-Manuelpipo/uml-drawio/main/examples/out/05_activity_borrow.drawio)** · [download the `.drawio`](examples/out/05_activity_borrow.drawio?raw=1)
 </details>
 
 Also supported: context, state machine, package, component and deployment diagrams.
@@ -204,6 +204,8 @@ answer in `AGENTS.md` / `CLAUDE.md` (`UML profile: gi`).
 | Diagram frame (`sd`, `uc`…) | none | recommended |
 | System actor | stick figure with a barred head (or «system», never in sequences) | stick figure or «actor» box |
 | Lifeline names | `:Name`, always underlined | `name:Type`, underline optional |
+| Method calls | camelCase with `()`: `findAccount(id)` | free |
+| Actor lifeline name | framed under the stick figure | written under the stick figure |
 | Use cases of human actors | all «include» the log-in use case | only where the model needs it |
 | Technical sequences | actor → interface → controller → business objects; no database lifeline | free |
 | Context diagram | system + actors, plain lines, no multiplicities | drawn as a use case diagram |

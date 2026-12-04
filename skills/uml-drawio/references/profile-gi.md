@@ -45,6 +45,13 @@ them all before delivering.
 
 - **(GI)** Every lifeline, actors included, is named `:Name` and **underlined**
   (`:Reader`, `:System`). The sequence DSL does it automatically.
+- **(GI)** A message that is a **method call** is written in **camelCase with parentheses**:
+  `submitCredentials()`, `login(id, pwd)`, `trouverCompte(id)`. Messages between software objects
+  (interface → controller → business objects) are always method calls. A message from or to an
+  actor, or a self message describing an internal action of the system in a system sequence
+  ("ignorer le doublon"), may stay a short sentence when it is not a method. Replies
+  (dashed) carry the returned value or a short text. `lint.py` checks object-to-object messages
+  and any label that looks like a call (`Login()`, `find_id()`).
 - **(GI)** In sequence diagrams a system actor always has the **barred head**: «system» never
   appears in a sequence diagram (lifeline type `'sys_actor'`).
 - **(GI)** Under an actor's stick figure (human or system), the name sits in a **rectangle**

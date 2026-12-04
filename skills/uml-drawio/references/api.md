@@ -70,7 +70,7 @@ Most shapes accept `parent=id` to nest them (coordinates stay absolute in the AP
 ```python
 sequence('05_login', [('R', ':Reader', 'actor'), ('I', ':LoginInterface', 'obj'),
                       ('C', ':AccountController', 'obj'), ('A', ':Account', 'obj')], [
-    ('m', 'R', 'I', 'Submit credentials'), ('act', 'I'),
+    ('m', 'R', 'I', 'submitCredentials()'), ('act', 'I'),
     ('m', 'I', 'C', 'login(id, pwd)'), ('act', 'C'),
     ('m', 'C', 'A', 'find(id)'), ('r', 'A', 'C', 'account'),
     ('alt', '[valid]'), ('r', 'C', 'I', 'session'),

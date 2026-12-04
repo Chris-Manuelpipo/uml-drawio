@@ -36,8 +36,8 @@ unless the user asks otherwise.
 
 1. **One sentence, one action, explicit subject**: "L'assureur saisit…", "Le système vérifie…".
    Steps alternate actor and system; number them 1, 2, 3…
-2. **The system is a black box**: no database, table, query, class or method name
-   (`lancerRemboursement(idAssuré)`, `calculerMontant()` belong in technical sequences).
+2. **The system is a black box**: no database, table, query, class or method name in the sheet
+   (operation names such as `lancerRemboursement(idAssuré)` belong in the sequence diagrams).
 3. **No user-interface detail**: "L'assureur demande l'enregistrement d'un médecin", not
    "clique sur l'onglet"; no form or screen names.
 4. **Same vocabulary as the diagram**: the use case name, actor names and business terms are
@@ -57,7 +57,8 @@ unless the user asks otherwise.
 
 ## From the sheet to the diagrams
 
-- **System sequence diagram**: one message per actor step, one reply per system answer; the
+- **System sequence diagram**: one message per actor step (a short sentence, or a method in
+  camelCase with parentheses when it is one), one reply per system answer; the
   nominal scenario is the main line; alternatives become `alt` / `opt` fragments, loops back to an
   earlier step become `loop`; an «include» becomes a `ref` fragment.
 - **Activity diagram**: one action per step, in the swimlane of its subject (actor or system);

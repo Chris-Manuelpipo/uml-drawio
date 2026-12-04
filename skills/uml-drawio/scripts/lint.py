@@ -37,6 +37,15 @@ COLOR_KEYS = ('strokeColor', 'fillColor', 'fontColor', 'labelBackgroundColor', '
 CONTAINERS = ('umlFrame', 'container', 'group', 'table', 'umlLifeline', 'shape=module')
 
 
+CALL = re.compile(r'^(\[[^\]]*\]\s*)?(\*\s*)?(\w+\s*:?=\s*)?(\w+)\(.*\)$', re.S)
+
+
+def is_call_name(label):
+    """'submitCredentials()', 'login(id, pwd)', '[ok] save(l)', 'l := find(id)'."""
+    m = CALL.match(' '.join(label.split()))
+    return bool(m) and m.group(4)[0].islower() and '_' not in m.group(4)
+
+
 def lint_file(path, profile, grid=False):
     out = []
     tree, pages = load(path)
@@ -45,6 +54,20 @@ def lint_file(path, profile, grid=False):
         allc = list(cells(root))
         ids = {cid for cid, _, _ in allc}
         boxes = {}
+        is_seq = any(style_dict(c.get('style')).get('shape') == 'umlLifeline' for _, c, _ in allc)
+        parent = {cid: c.get('parent') for cid, c, _ in allc}
+        lifeline = {cid: style_dict(c.get('style')) for cid, c, _ in allc
+                    if style_dict(c.get('style')).get('shape') == 'umlLifeline'}
+
+        def owner(ref):  # lifeline holding a message end (directly or through an activation bar)
+            while ref is not None and ref not in lifeline:
+                ref = parent.get(ref)
+            return ref
+
+        def between_objects(e):  # two different object lifelines, no actor: a method call
+            a, b = owner(e.get('source')), owner(e.get('target'))
+            return a is not None and b is not None and a != b and \
+                all(lifeline[x].get('participant') != 'umlActor' for x in (a, b))
         for cid, c, value in allc:
             k = kind(c)
             st = style_dict(c.get('style'))
@@ -76,6 +99,12 @@ def lint_file(path, profile, grid=False):
                         out.append(f'E {pre}{cid}: edge has no {end} (dangling, will not follow the shape)')
                     elif ref not in ids:
                         out.append(f'E {pre}{cid}: edge {end} {ref} does not exist')
+                if profile == 'gi' and is_seq and text and st.get('dashed') != '1' \
+                        and st.get('endArrow') in ('block', 'open') and not is_call_name(text):
+                    looks_call = re.search(r'\w\(.*\)\s*$', ' '.join(text.split()))
+                    if looks_call or between_objects(c):
+                        out.append(f'E {pre}{cid}: method call "{text[:40]}" must be written in camelCase '
+                                   'with parentheses, e.g. findAccount(id) (profile gi)')
                 continue
             # frames
             if st.get('shape') == 'umlFrame' and profile == 'gi' and \

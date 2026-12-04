@@ -66,7 +66,7 @@ def d_03_classes():
 def d_04_seq_login():
     return sequence('04_seq_login', [('R', ':Member', 'actor'), ('I', ':LoginInterface', 'obj'),
                                      ('C', ':AccountController', 'obj'), ('A', ':Account', 'obj')], [
-        ('m', 'R', 'I', 'Submit credentials'), ('act', 'I'),
+        ('m', 'R', 'I', 'submitCredentials()'), ('act', 'I'),
         ('m', 'I', 'C', 'login(id, pwd)'), ('act', 'C'),
         ('m', 'C', 'A', 'find(id)'), ('r', 'A', 'C', 'account'),
         ('alt', '[valid]'), ('r', 'C', 'I', 'session'),
