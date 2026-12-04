@@ -15,16 +15,46 @@ Lifelines are placed left to right; the gap between two neighbours is computed
 from the longest label exchanged between them.
 """
 from dio import Diagram, Seq, tw, nl, SYNC, REPLY, ACTOR_BOX_PAD
+from drawio_io import is_ssd_name, is_system_lifeline
 
 ASYNC = 'endArrow=open;endSize=8;'
+SYS_ACTORS = ('sys_actor', 'sys_actor_kw')
 
 
-def sequence(name, lifelines, script, min_gap=170, x0=70, first=None, actor_box=True):
+def check_kind(name, lifelines, kind):
+    """A system sequence diagram shows only the primary actor(s) and the system as a black box:
+    raise ValueError for any secondary actor, i.e. a system actor placed after the system.
+    kind None: system if the name starts with ssd (after an optional number prefix such as 04a_)
+    or a lifeline is named :System / :Système, as lint.py decides; otherwise technical (free)."""
+    if kind not in (None, 'system', 'technical'):
+        raise ValueError(f"{name}: kind must be 'system' or 'technical' (or None to detect it), not {kind!r}")
+    if kind is None:
+        kind = 'system' if is_ssd_name(name) or any(is_system_lifeline(n) for _, n, _ in lifelines) \
+            else 'technical'
+    if kind != 'system':
+        return
+    system = next((i for i, (_, _, t) in enumerate(lifelines) if t == 'obj'), -1)
+    secondary = [n for i, (_, n, t) in enumerate(lifelines) if t in SYS_ACTORS and i > system]
+    if secondary:
+        many = len(secondary) > 1
+        raise ValueError(
+            f"{name}: secondary actor{'s' * many} {', '.join(secondary)} in a system sequence diagram. It shows "
+            "only the primary actor(s) and the system as a black box: remove "
+            f"{'these lifelines' if many else 'this lifeline'} and the exchanges with the system, keep the "
+            "system's replies to the primary actor. Secondary actors belong to the use case diagram and to "
+            "technical sequence diagrams (kind='technical'). A system actor is accepted only as the primary "
+            "actor, placed before the system.")
+
+
+def sequence(name, lifelines, script, min_gap=170, x0=70, first=None, actor_box=True, kind=None):
     """lifelines: list of (key, name, type). type: 'actor' (human), 'sys_actor' (system actor,
     barred head) or 'obj' (object box). A system actor is never shown with «system» in a sequence
     diagram: the old type 'sys_actor_kw' is drawn with a barred head too.
     actor_box: frame actor names with a rectangle under the stick figure (profile gi);
-    pass False for profile standard."""
+    pass False for profile standard.
+    kind: 'system' (system sequence diagram: primary actor(s) and the system only, secondary actors
+    refused with a ValueError), 'technical' (lifelines free) or None (detected, see check_kind)."""
+    check_kind(name, lifelines, kind)
     d = Diagram(name)
     keys = [k for k, n, t in lifelines]
     idx = {k: i for i, k in enumerate(keys)}

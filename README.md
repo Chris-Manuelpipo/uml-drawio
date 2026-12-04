@@ -97,23 +97,21 @@ Every image below was generated, linted and exported by the skill from
 Click a diagram title to see the code that produced it.
 
 <details open>
-<summary><b>System sequence diagram</b> — actor, black-box system, system actor, actions of the system, <code>alt</code> fragment</summary>
+<summary><b>System sequence diagram</b> — primary actor and black-box system only, actions of the system, <code>alt</code> fragment</summary>
 
 <img src="examples/out/02_ssd_borrow.png" alt="System sequence diagram" width="560">
 
 ```python
-sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj'),
-                           ('B', ':Mail service', 'sys_actor')], [
+sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj')], [
     ('m', 'M', 'S', 'Ask to borrow a book (ISBN)'), ('act', 'S'),
     ('self', 'S', 'checkAvailability(isbn)'), ('deact', 'S'),
     ('alt', '[a copy is available]'),
     ('self', 'S', 'recordLoan()'),
     ('r', 'S', 'M', 'Loan confirmed, due date'),
-    ('as', 'S', 'B', 'Send the loan receipt'),
     ('else', '[no copy available]'),
     ('r', 'S', 'M', 'Book unavailable'),
     ('end',),
-])
+], kind='system')     # secondary actors (the mail service) are refused here
 ```
 **[Open in draw.io ↗](https://app.diagrams.net/#Uhttps://raw.githubusercontent.com/Chris-Manuelpipo/uml-drawio/main/examples/out/02_ssd_borrow.drawio)** · [download the `.drawio`](examples/out/02_ssd_borrow.drawio?raw=1)
 </details>
@@ -132,7 +130,7 @@ sequence('04_seq_login', [('R', ':Member', 'actor'), ('I', ':LoginInterface', 'o
     ('alt', '[valid]'), ('r', 'C', 'I', 'session'),
     ('else', '[invalid]'), ('r', 'C', 'I', 'error'), ('end',),
     ('deact', 'C'), ('r', 'I', 'R', 'Home page'), ('deact', 'I'),
-])
+], kind='technical')
 ```
 **[Open in draw.io ↗](https://app.diagrams.net/#Uhttps://raw.githubusercontent.com/Chris-Manuelpipo/uml-drawio/main/examples/out/04_seq_login.drawio)** · [download the `.drawio`](examples/out/04_seq_login.drawio?raw=1)
 </details>
@@ -253,6 +251,7 @@ S=skills/uml-drawio/scripts
 python3 $S/generate.py examples/library.py -o examples/out
 python3 $S/lint.py examples/out
 python3 $S/export.py examples/out -f png
+python3 -m unittest discover -s tests -v       # rule tests
 ```
 </details>
 
@@ -286,6 +285,16 @@ and export to vector PDF for LaTeX or Word.
 
 No. Generation, lint and export (draw.io desktop or the VS Code viewer) all run offline.
 </details>
+
+## Changelog
+
+**0.3.0** — System sequence diagrams follow the usual definition of design courses (Gabay,
+Roques): only the primary actor(s) and the system as a black box. Secondary actors are refused by
+`sequence(..., kind='system')` and reported by `lint.py` in both profiles; no `ref` to another use
+case. The library example no longer shows the mail service in its system sequence. New tests in
+`tests/`.
+
+Earlier versions: see the [commit history](https://github.com/Chris-Manuelpipo/uml-drawio/commits/main).
 
 ## License
 

@@ -65,7 +65,7 @@ Most shapes accept `parent=id` to nest them (coordinates stay absolute in the AP
 
 `d.lint()` returns overlaps and edges crossing shapes (run by `generate.py`).
 
-## Sequence diagrams — `sequence(name, lifelines, script)`
+## Sequence diagrams — `sequence(name, lifelines, script, kind=None)`
 
 ```python
 sequence('05_login', [('R', ':Reader', 'actor'), ('I', ':LoginInterface', 'obj'),
@@ -76,11 +76,23 @@ sequence('05_login', [('R', ':Reader', 'actor'), ('I', ':LoginInterface', 'obj')
     ('alt', '[valid]'), ('r', 'C', 'I', 'session'),
     ('else', '[invalid]'), ('r', 'C', 'I', 'error'), ('end',),
     ('deact', 'C'), ('r', 'I', 'R', 'Home page'), ('deact', 'I'),
-])
+], kind='technical')
 ```
 
 Lifeline types: `'actor'`, `'sys_actor'` (system actor, barred head), `'obj'`. No «system»
 keyword in sequence diagrams.
+
+> **Warning — system sequence diagrams.** There, `'sys_actor'` (and its old alias
+> `'sys_actor_kw'`) is a secondary actor: a system sequence diagram shows only the primary
+> actor(s) and the system as a black box. Use these types in technical sequence diagrams; in a
+> system sequence diagram a system actor is accepted only as the primary actor, placed before the
+> system.
+
+Check rule: `kind='system'` makes `sequence()` raise a `ValueError` naming every secondary actor;
+`kind='technical'` leaves the lifelines free; `kind=None` (default) means `'system'` when the name
+starts with `ssd` (after an optional number prefix such as `04a_`) or a lifeline is named
+`:System` / `:Système`. `lint.py` applies the same rule to any `.drawio` file, in both profiles.
+
 Names are underlined automatically. `actor_box=True` (default, profile gi) frames actor names
 with a rectangle under the stick figure; pass `False` for profile standard. Instructions: `m` sync, `as` async, `r` reply, `self`, `new` (creation), `found`,
 `act` / `deact`, `alt` / `opt` / `loop` + `else` + `end`, `ref` (text, from, to). Gaps between

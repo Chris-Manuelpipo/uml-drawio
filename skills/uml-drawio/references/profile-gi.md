@@ -58,6 +58,17 @@ them all before delivering.
   right below the feet, like an object box. `sequence(..., actor_box=True)` (default) does it;
   in draw.io it is the label frame of the lifeline (`labelBorderColor`), so it follows renaming.
 - **(GI)** System sequence diagram: the system is one black box named `:System` (`:Système`).
+- System sequence diagram (usual definition of design courses, Gabay and Roques): it shows only
+  the **primary actor(s)** and the system, `:System` (`:Système`), as a black box.
+  - **Secondary actors** (`:Kernel`, `:StockSpare`, `:Service de notification`…) never appear in
+    it: they belong to the use case diagram and to the technical sequence diagrams. A system actor
+    appears only when it is the primary actor (e.g. a gateway that starts the use case), placed
+    left of the system.
+  - The system's replies to the primary actor stay; the exchanges between the system and a
+    secondary actor are removed.
+  - No `ref` fragment pointing to another use case: describe the linked case in the system's reply.
+  - `sequence(..., kind='system')` refuses secondary actors; `lint.py` reports them as errors in
+    any system sequence diagram (name starting with `ssd`, or a `:System` lifeline).
 - Replies dashed with an open arrow; synchronous calls with a filled arrow; asynchronous calls
   with an open arrow. Activation bars on the receiver.
 - **(GI)** Activation bars are **short**: a bar covers one processing. It opens with the call that

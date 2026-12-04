@@ -16,6 +16,7 @@ import argparse
 import base64
 import re
 import sys
+import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 import zlib
@@ -91,6 +92,22 @@ def cells(root):
             c = el.find('mxCell')
             if c is not None:
                 yield el.get('id'), c, el.get('label')
+
+
+# System sequence diagrams, recognised the same way by lint.py and seqdsl.py
+SSD_NAME = re.compile(r'(\d+[a-z]?[_-])?ssd', re.I)     # ssd_cu01, 02_ssd_borrow, 04a_ssd_...
+
+
+def is_ssd_name(name):
+    """File or diagram name of a system sequence diagram: starts with ssd, after an optional
+    number prefix such as 02_ or 04a_."""
+    return bool(SSD_NAME.match(name))
+
+
+def is_system_lifeline(name):
+    """Lifeline of the system seen as a black box: :System, :Système, :Systeme (any case)."""
+    folded = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().strip().lower()
+    return folded in (':system', ':systeme')
 
 
 def find(root, cid):

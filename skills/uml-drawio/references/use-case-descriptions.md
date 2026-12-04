@@ -27,6 +27,10 @@ Scénario(s) alternatif(s) :
 Post-conditions : <what is true at the end>
 ```
 
+The sheet may name secondary actors, in "Acteurs concernés" and in the steps ("Le système
+transmet la demande au service de notification"); the system sequence diagram keeps none of them
+(see below).
+
 English headings: Use case, Goal, Actors, Preconditions, Main success scenario, Alternative
 flows, Postconditions. Profile `standard` may add a separate "Exception flows" (E1, E2…) section
 for flows that end without reaching the goal; profile `gi` keeps them among the alternatives
@@ -57,10 +61,13 @@ unless the user asks otherwise.
 
 ## From the sheet to the diagrams
 
-- **System sequence diagram**: one message per actor step (a short sentence, or a method in
-  camelCase with parentheses when it is one), one reply per system answer; the
-  nominal scenario is the main line; alternatives become `alt` / `opt` fragments, loops back to an
-  earlier step become `loop`; an «include» becomes a `ref` fragment.
+- **System sequence diagram**: the primary actor(s) and `:System` only, whatever secondary actors
+  the sheet names: steps between the system and a secondary actor stay inside the black box, and
+  what the primary actor learns of them goes in the system's reply. One message per actor step (a
+  short sentence, or a method in camelCase with parentheses when it is one), one reply per system
+  answer; the nominal scenario is the main line; alternatives become `alt` / `opt` fragments,
+  loops back to an earlier step become `loop`. No `ref` to another use case: an «include»d case is
+  described in the system's reply.
 - **Activity diagram**: one action per step, in the swimlane of its subject (actor or system);
   each "déclenché à l'étape n" becomes a decision after that action, with guards taken from the
   alternative titles.
@@ -98,3 +105,5 @@ Post-conditions : Le médecin est enregistré avec son type (succès) ; aucun m�
 - The system is not an actor; authentication is not a step.
 - Every alternative has a start step and an ending.
 - The system sequence and activity diagrams follow the sheet step by step.
+- The system sequence diagram shows only the primary actor(s) and the system: no secondary actor,
+  no `ref` to another use case.

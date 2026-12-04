@@ -59,7 +59,12 @@ def main():
     for name, fn in dio.DIAGRAMS.items():
         if a.only and not any(name.startswith(x) for x in a.only):
             continue
-        d = fn()
+        try:
+            d = fn()
+        except ValueError as e:          # a rule broken in the description (e.g. seqdsl kind='system')
+            print(f'{name:40s} ERROR: {e}')
+            issues += 1
+            continue
         f = out / (d.name + '.drawio')
         if f.exists() and not a.force:
             cur = sha(f.read_text(encoding='utf-8'))

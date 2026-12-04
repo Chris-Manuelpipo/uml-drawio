@@ -5,17 +5,19 @@
     python3 lint.py a.drawio --profile standard
 
 Checks: overlapping shapes, dangling edges, shapes off the 10 px grid (--grid), colours other than
-black on white, fonts other than Helvetica, keywords «...» that are not standard UML, and
-per profile: frames (gi: none allowed), sequence lifeline names (gi: ':Name' underlined).
+black on white, fonts other than Helvetica, keywords «...» that are not standard UML, secondary
+actors in system sequence diagrams (both profiles), and per profile: frames (gi: none allowed),
+sequence lifeline names (gi: ':Name' underlined).
 Exit code 1 if any problem is found. Warnings (W) are worth a look; errors (E) must be fixed.
 """
 import argparse
+import html
 import pathlib
 import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from drawio_io import cells, kind, load, plain, style_dict  # noqa: E402
+from drawio_io import cells, is_ssd_name, is_system_lifeline, kind, load, plain, style_dict  # noqa: E402
 
 STANDARD_KEYWORDS = {
     # UML 2.5 keywords and standard profile
@@ -46,6 +48,36 @@ def is_call_name(label):
     return bool(m) and m.group(4)[0].islower() and '_' not in m.group(4)
 
 
+def secondary_actors(name, allc, pre=''):
+    """System sequence diagram (name starting with ssd, or a :System lifeline): it shows only the
+    primary actor(s) and the system. Any system actor lifeline (barred head or «system») is a
+    secondary actor, except a primary actor placed left of the system (e.g. a gateway that starts
+    the use case)."""
+    lls = {}
+    for cid, c, value in allc:
+        st = style_dict(c.get('style'))
+        g = c.find('mxGeometry')
+        if st.get('shape') != 'umlLifeline' or g is None:
+            continue
+        text = html.unescape(plain(value))
+        actor = st.get('participant') == 'umlActor'
+        lls[cid] = dict(name=re.sub(r'^«[^»]*»\s*\|?\s*', '', text), actor=actor,
+                        cx=float(g.get('x', 0)) + float(g.get('width', 0)) / 2,
+                        system_actor=actor and '«system»' in text)
+    for cid, c, value in allc:              # barred head: a line drawn as a child of the lifeline
+        if kind(c) == 'line' and lls.get(c.get('parent'), {}).get('actor'):
+            lls[c.get('parent')]['system_actor'] = True
+    if not (is_ssd_name(name) or any(is_system_lifeline(ll['name']) for ll in lls.values())):
+        return []
+    system = next((ll for ll in lls.values() if is_system_lifeline(ll['name'])), None) or \
+        min((ll for ll in lls.values() if not ll['actor']), key=lambda ll: ll['cx'], default=None)
+    return [f'E {pre}{cid}: secondary actor "{ll["name"]}" in a system sequence diagram - it shows only '
+            'the primary actor(s) and the system as a black box: remove this lifeline and its exchanges, '
+            "keep the system's replies to the primary actor"
+            for cid, ll in lls.items()
+            if ll['system_actor'] and (system is None or ll['cx'] > system['cx'])]
+
+
 def lint_file(path, profile, grid=False):
     out = []
     tree, pages = load(path)
@@ -58,6 +90,8 @@ def lint_file(path, profile, grid=False):
         parent = {cid: c.get('parent') for cid, c, _ in allc}
         lifeline = {cid: style_dict(c.get('style')) for cid, c, _ in allc
                     if style_dict(c.get('style')).get('shape') == 'umlLifeline'}
+        if is_seq:
+            out += secondary_actors(pathlib.Path(path).stem, allc, pre)
 
         def owner(ref):  # lifeline holding a message end (directly or through an activation bar)
             while ref is not None and ref not in lifeline:
