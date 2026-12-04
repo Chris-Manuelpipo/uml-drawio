@@ -13,18 +13,27 @@ A script is a list of instructions:
 Lifelines are placed left to right; the gap between two neighbours is computed
 from the longest label exchanged between them.
 """
-from dio import Diagram, Seq, tw, nl, SYNC, REPLY
+from dio import Diagram, Seq, tw, nl, SYNC, REPLY, ACTOR_BOX_PAD
 
 ASYNC = 'endArrow=open;endSize=8;'
 
 
-def sequence(name, lifelines, script, min_gap=170, x0=70, first=None):
+def sequence(name, lifelines, script, min_gap=170, x0=70, first=None, actor_box=True):
     """lifelines: list of (key, name, type). type: 'actor' (human), 'sys_actor' (system actor,
-    barred head), 'sys_actor_kw' (system actor, «system» keyword) or 'obj' (object box)."""
+    barred head) or 'obj' (object box). A system actor is never shown with «system» in a sequence
+    diagram: the old type 'sys_actor_kw' is drawn with a barred head too.
+    actor_box: frame actor names with a rectangle under the stick figure (profile gi);
+    pass False for profile standard."""
     d = Diagram(name)
     keys = [k for k, n, t in lifelines]
     idx = {k: i for i, k in enumerate(keys)}
     widths = {}
+    ACTORS = ('actor', 'sys_actor', 'sys_actor_kw')
+    pad = 2 * ACTOR_BOX_PAD + 2 if actor_box else 0
+    kinds = {n: t for k, n, t in lifelines}
+
+    def nw(n):  # width of a lifeline name, frame included
+        return tw(n) + (pad if kinds[n] in ACTORS else 0)
     for k, n, t in lifelines:
         widths[k] = 30 if t in ('actor', 'sys_actor', 'sys_actor_kw') else max(110, int(tw(n) + 30))
     # gap between neighbouring lifelines: from the labels they exchange
@@ -56,9 +65,9 @@ def sequence(name, lifelines, script, min_gap=170, x0=70, first=None):
         a, b = keys[g], keys[g + 1]
         na = next(n for k, n, t in lifelines if k == a)
         nb = next(n for k, n, t in lifelines if k == b)
-        gaps[g] = max(gaps[g], max(widths[a], tw(na)) / 2 + max(widths[b], tw(nb)) / 2 + 22)
+        gaps[g] = max(gaps[g], max(widths[a], nw(na)) / 2 + max(widths[b], nw(nb)) / 2 + 22)
     cxs = {}
-    x = x0 + max(0, (max(widths[keys[0]], tw(lifelines[0][1])) / 2) - 15)
+    x = x0 + max(0, (max(widths[keys[0]], nw(lifelines[0][1])) / 2) - 15)
     for i, k in enumerate(keys):
         cxs[k] = round(x / 10) * 10
         if i < len(gaps):
@@ -67,14 +76,14 @@ def sequence(name, lifelines, script, min_gap=170, x0=70, first=None):
     s = Seq(d, top=60 if has_actor else 40, first=first or (150 if has_actor else 130))
     for k, n, t in lifelines:
         s.lifeline(k, n, cxs[k], actor=t in ('actor', 'sys_actor', 'sys_actor_kw'),
-                   system={'sys_actor': 'bar', 'sys_actor_kw': 'keyword'}.get(t, False),
-                   underline=True)
+                   system='bar' if t in ('sys_actor', 'sys_actor_kw') else False,
+                   underline=True, box=actor_box)
     left = min(cxs.values())
     right = max(cxs[k] + widths[k] / 2 for k in keys)
     for ins in script:
         if ins[0] == 'self':
             right = max(right, cxs[ins[1]] + 5 + 30 + 8 + max(tw(l, 11) for l in ins[2].split('\n')) - 20)
-    lmargin = max(55, max(widths[keys[0]], tw(lifelines[0][1])) / 2 + 8)
+    lmargin = max(55, max(widths[keys[0]], nw(lifelines[0][1])) / 2 + 8)
     depth = 0
     for ins in script:
         op = ins[0]

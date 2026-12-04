@@ -62,6 +62,7 @@ def tw(s, size=12, bold=False, italic=False):
 
 LH = 14.4     # draw.io line height at 12 px
 LH11 = 13.2   # at 11 px
+ACTOR_BOX_PAD = 6  # padding of the frame around an actor lifeline name (profile gi)
 
 
 def nl(s):
@@ -801,10 +802,11 @@ class Seq:
         self.last = first
         self.minx = 1e9
 
-    def lifeline(self, key, name, cx, actor=False, w=None, system=False, underline=False):
+    def lifeline(self, key, name, cx, actor=False, w=None, system=False, underline=False, box=False):
+        """box=True (actors only): name framed by a rectangle under the stick figure (profile gi)."""
         w = w or (30 if actor else max(110, up(tw(name) + 30)))
         self.lls[key] = dict(name=name, cx=cx, w=w, actor=actor, top=self.top - (40 if actor else 0),
-                             created=False, system=system, underline=underline)
+                             created=False, system=system, underline=underline, box=box and actor)
         self.order.append(key)
         self.acts[key] = []
         self.open[key] = []
@@ -898,6 +900,10 @@ class Seq:
                       'container=1;dropTarget=0;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=62;'
                       'labelBackgroundColor=#FFFFFF;outlineConnect=0;portConstraint=eastwest;size=60;') + V + ('fontStyle=4;' if L.get('underline') else '')
                 lw = tw(L['name'])
+                if L.get('box'):  # draw.io frames the label itself: the frame follows any renaming
+                    st = st.replace('spacingTop=62;', 'spacingTop=%d;' % (54 + ACTOR_BOX_PAD)) + \
+                        'labelBorderColor=#000000;labelPadding=%d;' % ACTOR_BOX_PAD
+                    lw += 2 * ACTOR_BOX_PAD + 2
                 ext = (L['cx'] - lw / 2, top, L['cx'] + lw / 2, bottom)
             else:
                 st = ('shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;'
@@ -905,9 +911,6 @@ class Seq:
                       'size=40;') + V + ('fontStyle=4;' if L.get('underline') else '')
                 ext = None
             label = esc(L['name'])
-            if L['actor'] and L.get('system') == 'keyword':  # «system» above the underlined name
-                st = st.replace('fontStyle=4;', '')
-                label = '«system»<br>' + ('<u>%s</u>' % label if L.get('underline') else label)
             ids[k] = d.vertex(label, st, x, top, L['w'], h, ext=ext, kind='lifeline')
             if L['actor'] and L.get('system') in (True, 'bar'):
                 d.head_bar(ids[k], L['cx'], top + 7.5)

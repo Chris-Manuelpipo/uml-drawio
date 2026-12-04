@@ -7,6 +7,7 @@ Plain UML 2.5, for users outside the GI conventions. Everything in `style.md` st
 - Actors: stick figure for every actor, human or not; `«actor»` rectangle accepted for systems
   (`d.sys_actor(...)`). No barred head, no `«system»` keyword (not part of UML).
 - Lifelines: `name:Type` or `:Type`; underlining is optional (it marks instances, as in UML 1.x).
+  Actor names are written under the stick figure without a frame: `sequence(..., actor_box=False)`.
 - Context diagrams are not a UML diagram kind: draw them as a use case diagram with the system
   as one boundary, or ask the user.
 - Use cases: `«include»` / `«extend»` only where the model needs them; authentication is often

@@ -64,7 +64,7 @@ def find_chrome():
 # ------------------------------------------------------------------ cli engine
 def export_cli(cli, src, out, fmt):
     cmd = [cli, '--export', '--format', fmt, '--output', str(out)]
-    cmd += ['--crop'] if fmt == 'pdf' else ['--scale', '2', '--border', '10'] if fmt == 'png' else ['--border', '10']
+    cmd += ['--crop', '--border', '10'] if fmt == 'pdf' else ['--scale', '2', '--border', '10'] if fmt == 'png' else ['--border', '10']
     cmd += [str(src)]
     if platform.system() == 'Linux':
         cmd.insert(1, '--no-sandbox')
@@ -77,7 +77,7 @@ def export_cli(cli, src, out, fmt):
 
 # ------------------------------------------------------------------ viewer engine
 def page_html(xml, viewer, w, h, printing):
-    config = json.dumps({'nav': False, 'resize': False, 'toolbar': '', 'border': 0, 'xml': xml})
+    config = json.dumps({'nav': False, 'resize': False, 'toolbar': '', 'border': 20, 'xml': xml})
     style = 'html,body{margin:0;padding:0;background:#fff}'
     if printing:  # a single page large enough for the whole diagram, never split
         style += ('@page{size:%dpx %dpx;margin:0}'

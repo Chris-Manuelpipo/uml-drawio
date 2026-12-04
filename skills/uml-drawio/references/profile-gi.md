@@ -13,8 +13,8 @@ them all before delivering.
 - **(GI)** System actor (another system, a device, an external service): either
   - a stick figure whose **head is crossed by a horizontal bar** (default) — `d.actor(..., system=True)`,
     sequence lifeline type `'sys_actor'`;
-  - or a stick figure with the keyword **«system»** written under it — `d.actor(..., system='keyword')`,
-    lifeline type `'sys_actor_kw'`.
+  - or, outside sequence diagrams only, a stick figure with the keyword **«system»** written under
+    it — `d.actor(..., system='keyword')`.
   Use one style only within a diagram. Never an «actor» rectangle.
 - No invented stereotype or keyword. Only standard ones (`«include»`, `«extend»`, `«interface»`,
   `«import»`, `«create»`…) plus **(GI)** `«system»` for system actors. To point to an element
@@ -45,6 +45,11 @@ them all before delivering.
 
 - **(GI)** Every lifeline, actors included, is named `:Name` and **underlined**
   (`:Reader`, `:System`). The sequence DSL does it automatically.
+- **(GI)** In sequence diagrams a system actor always has the **barred head**: «system» never
+  appears in a sequence diagram (lifeline type `'sys_actor'`).
+- **(GI)** Under an actor's stick figure (human or system), the name sits in a **rectangle**
+  right below the feet, like an object box. `sequence(..., actor_box=True)` (default) does it;
+  in draw.io it is the label frame of the lifeline (`labelBorderColor`), so it follows renaming.
 - **(GI)** System sequence diagram: the system is one black box named `:System` (`:Système`).
 - Replies dashed with an open arrow; synchronous calls with a filled arrow; asynchronous calls
   with an open arrow. Activation bars on the receiver.

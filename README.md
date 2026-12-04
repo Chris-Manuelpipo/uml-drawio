@@ -97,13 +97,13 @@ Every image below was generated, linted and exported by the skill from
 Click a diagram title to see the code that produced it.
 
 <details open>
-<summary><b>System sequence diagram</b> — actor, black-box system, «system» actor, <code>alt</code> fragment</summary>
+<summary><b>System sequence diagram</b> — actor, black-box system, system actor, <code>alt</code> fragment</summary>
 
 <img src="examples/out/02_ssd_borrow.png" alt="System sequence diagram" width="560">
 
 ```python
 sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj'),
-                           ('B', ':Mail service', 'sys_actor_kw')], [
+                           ('B', ':Mail service', 'sys_actor')], [
     ('m', 'M', 'S', 'Ask to borrow a book (ISBN)'), ('act', 'S'),
     ('alt', '[a copy is available]'),
     ('r', 'S', 'M', 'Loan confirmed, due date'),
@@ -202,7 +202,7 @@ answer in `AGENTS.md` / `CLAUDE.md` (`UML profile: gi`).
 |---|---|---|
 | Based on | UML 2.5 + French computer engineering course conventions | OMG UML 2.5 only |
 | Diagram frame (`sd`, `uc`…) | none | recommended |
-| System actor | stick figure with a barred head, or with «system» | stick figure or «actor» box |
+| System actor | stick figure with a barred head (or «system», never in sequences) | stick figure or «actor» box |
 | Lifeline names | `:Name`, always underlined | `name:Type`, underline optional |
 | Use cases of human actors | all «include» the log-in use case | only where the model needs it |
 | Technical sequences | actor → interface → controller → business objects; no database lifeline | free |

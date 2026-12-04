@@ -30,7 +30,7 @@ Every shape method returns an id. Geometry helpers: `d.abs[id]` → `(x, y, w, h
 
 | Method | Notes |
 |---|---|
-| `actor(label, x, y, label_top=False, system=False)` | 30×60 stick figure at (x, y). `system=True` barred head, `'keyword'` «system» under it |
+| `actor(label, x, y, label_top=False, system=False)` | 30×60 stick figure at (x, y). `system=True` barred head, `'keyword'` «system» under it (never in sequence diagrams) |
 | `sys_actor(label, x, y, w=None, h=50)` | «actor» rectangle (standard profile only) |
 | `usecase(label, cx, cy, w=200, h=60, ext=None)` | centred ellipse; `ext` = extension points text |
 | `boundary(label, x, y, w, h)` | system boundary (title top centre, bold) |
@@ -79,8 +79,10 @@ sequence('05_login', [('R', ':Reader', 'actor'), ('I', ':LoginInterface', 'obj')
 ])
 ```
 
-Lifeline types: `'actor'`, `'sys_actor'` (barred head), `'sys_actor_kw'` («system»), `'obj'`.
-Names are underlined automatically. Instructions: `m` sync, `as` async, `r` reply, `self`,
+Lifeline types: `'actor'`, `'sys_actor'` (system actor, barred head), `'obj'`. No «system»
+keyword in sequence diagrams.
+Names are underlined automatically. `actor_box=True` (default, profile gi) frames actor names
+with a rectangle under the stick figure; pass `False` for profile standard. Instructions: `m` sync, `as` async, `r` reply, `self`,
 `new` (creation), `found`, `act` / `deact`, `alt` / `opt` / `loop` + `else` + `end`,
 `ref` (text, from, to). Gaps between lifelines adapt to the labels.
 

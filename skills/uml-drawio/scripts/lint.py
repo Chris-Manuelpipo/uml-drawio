@@ -88,6 +88,9 @@ def lint_file(path, profile, grid=False):
                 name = re.sub(r'^«[^»]*»\s*\|?\s*', '', text)
                 if profile == 'gi' and not (name.startswith(':') and underlined):
                     out.append(f'E {pre}{cid}: lifeline "{text}" must be written ":Name" and underlined (profile gi)')
+                if profile == 'gi' and '«system»' in text:
+                    out.append(f'E {pre}{cid}: «system» in a sequence diagram - profile gi draws system actors '
+                               'with a barred head only')
             g = c.find('mxGeometry')
             if g is None or g.get('relative') == '1':
                 continue

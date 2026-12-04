@@ -36,7 +36,7 @@ def d_01_use_cases():
 
 @diagram
 def d_02_ssd_borrow():
-    return sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj'), ('B', ':Mail service', 'sys_actor_kw')], [
+    return sequence('02_ssd_borrow', [('M', ':Member', 'actor'), ('S', ':System', 'obj'), ('B', ':Mail service', 'sys_actor')], [
         ('m', 'M', 'S', 'Ask to borrow a book (ISBN)'), ('act', 'S'),
         ('alt', '[a copy is available]'),
         ('r', 'S', 'M', 'Loan confirmed, due date'),
